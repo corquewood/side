@@ -4,6 +4,7 @@
 #include <math.h>
 
 
+
 struct qmvec3 {
         double x;
         double y;
@@ -15,6 +16,7 @@ struct qmmat4{
 };
 
 
+// vectors here
 static inline 
 struct qmvec3 qmvec3_zero(void)
 {
@@ -69,5 +71,7 @@ struct qmvec3 qmvec3_cross(struct qmvec3 v, struct qmvec3 vv)
         return (struct qmvec3){v.y*vv.z - v.z*vv.y, v.z*vv.x - v.x*vv.z, v.x*vv.y - v.y*vv.x};
 }
 
+
+// matrices here
 
 #endif /* QMATH_H */
