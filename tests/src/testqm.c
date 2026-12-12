@@ -42,9 +42,15 @@ int main(void)
 
         CHECK(approx_eq(norm_v.x, 0.6) && approx_eq(norm_v.y, 0) && approx_eq(norm_v.z, 0.8)); // normalized test
         CHECK(!isnan(zero_v.x) && !isnan(zero_v.y) && !isnan(zero_v.z)); // normalized zero vec test
-	CHECK(approx_eq(qmvec3_length(qmvec3_normalize((struct qmvec3){1, 2, 3})), 1)); // vec len test
+	CHECK(approx_eq(qmvec3_length(qmvec3_normalize(qmvec3_init(1, 2, 3))), 1)); // vec len test
+        
 	
+	struct qmmat4 I = qmmat4_identity();
+	for (size_t i=0; i<16; ++i) {
+		CHECK(approx_eq(I.elem[i], (i%5 == 0) ? 1 : 0)); // identity matrix test
+	}
 
-        printf("%d out of %d passed\n", attempts - fail, attempts);
+
+	printf("%d out of %d passed\n", attempts - fail, attempts);
         return fail != 0;
 }
