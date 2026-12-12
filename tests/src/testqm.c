@@ -18,7 +18,7 @@ static int attempts = 0;
 static int fail = 0;
 
 
-static int approx_eq(double a, double b)
+static int approx_eq(qmreal a, qmreal b)
 {
         return (fabs(a-b) < EPS);
 }
