@@ -28,7 +28,7 @@ $(BUILD)/%.o: $(SRC)/%.c
 clean:
 	rm -rf build
 	rm -f $(OBJS) $(TARGET)
-	rm -f $(TEST_TARGET)
+	rm -f tests/$(TEST_TARGET)
 
 run: $(TARGET)
 	WAYLAND_DISPLAY= ./$(TARGET)
