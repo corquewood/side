@@ -24,6 +24,7 @@ static int approx_eq(double a, double b)
 }
 
 
+// TODO: fix ultra mega super retarded slop
 int main(void)
 {
         struct qmvec3 x_v = qmvec3_init(1, 0, 0);        
@@ -50,6 +51,29 @@ int main(void)
 		CHECK(approx_eq(I.elem[i], (i%5 == 0) ? 1 : 0)); // identity matrix test
 	}
 
+        // identity * vector = vector
+	struct qmvec4 point = {1, 2, 3, 1};
+	struct qmvec4 prime = qmmat4_mul_qmvec4(qmmat4_identity(), point);
+	CHECK(approx_eq(prime.x, 1) && approx_eq(prime.y, 2) && approx_eq(prime.z, 3) && approx_eq(prime.w, 1));
+
+        // translating a vector (tx = 10)
+        struct qmmat4 translate = qmmat4_identity();
+        translate.elem[12] = 10;
+        prime = qmmat4_mul_qmvec4(translate, point);
+        CHECK(approx_eq(prime.x, 11) && approx_eq(prime.y, 2) && approx_eq(prime.z, 3) && approx_eq(prime.w, 1));
+
+        // same translation but direction vector i.e dir.w=0
+        struct qmvec4 dir = {1, 2, 3, 0};
+        prime = qmmat4_mul_qmvec4(translate, dir);
+        CHECK(approx_eq(prime.x, 1) && approx_eq(prime.y, 2) && approx_eq(prime.z, 3) && approx_eq(prime.w, 0));
+
+        // scale, diag * (1, 1, 1, 1) -> (2, 3, 4, 1)
+        struct qmmat4 diag = qmmat4_identity();
+        diag.elem[0] = 2;
+        diag.elem[5] = 3;
+        diag.elem[10] = 4;
+        prime = qmmat4_mul_qmvec4(diag, qmvec4_init(1, 1, 1, 1));
+        CHECK(approx_eq(prime.x, 2) && approx_eq(prime.y, 3) && approx_eq(prime.z, 4) && approx_eq(prime.w, 1));
 
 	printf("%d out of %d passed\n", attempts - fail, attempts);
         return fail != 0;
