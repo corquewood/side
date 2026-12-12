@@ -2,24 +2,25 @@
 #define QMATH_H
 
 #include <math.h>
+#include <qmtypes.h>
 
 
 struct qmvec3 {
-        double x;
-        double y;
-        double z;
+        qmreal x;
+        qmreal y;
+        qmreal z;
 };
 
 struct qmvec4 {
-	double x;
-	double y;
-	double z;
-	double w;
+	qmreal x;
+	qmreal y;
+	qmreal z;
+	qmreal w;
 };
 
 
 struct qmmat4{
-        double elem[16]; // idx = (c*4)+r (col major)
+        qmreal elem[16]; // idx = (c*4)+r (col major)
 };
 
 
@@ -31,14 +32,14 @@ struct qmvec3 qmvec3_zero(void)
 }
 
 static inline 
-struct qmvec3 qmvec3_init(double x, double y, double z)
+struct qmvec3 qmvec3_init(qmreal x, qmreal y, qmreal z)
 {
         return (struct qmvec3){x, y, z};
 }
 
 
 static inline
-double qmvec3_length(struct qmvec3 v)
+qmreal qmvec3_length(struct qmvec3 v)
 {
         return sqrt(v.x*v.x+v.y*v.y+v.z*v.z);
 }
@@ -49,7 +50,7 @@ static inline
 struct qmvec3 qmvec3_normalize(struct qmvec3 v)
 {
         if (v.x == 0.0 && v.y == 0.0 && v.z == 0.0) return qmvec3_zero(); // temporary
-        double len = qmvec3_length(v);
+        qmreal len = qmvec3_length(v);
         return (struct qmvec3){
 		v.x/len, 
 		v.y/len, 
@@ -78,7 +79,7 @@ struct qmvec3 qmvec3_sub(struct qmvec3 v, struct qmvec3 vv)
 }
 
 static inline 
-double qmvec3_dot(struct qmvec3 v, struct qmvec3 vv)
+qmreal qmvec3_dot(struct qmvec3 v, struct qmvec3 vv)
 {
         return (v.x*vv.x)+(v.y*vv.y)+(v.z*vv.z);
 }
@@ -95,9 +96,10 @@ struct qmvec3 qmvec3_cross(struct qmvec3 v, struct qmvec3 vv)
 
 // vec4
 static inline
-struct qmvec4 qmvec4_init(double x, double y, double z, double w)
+struct qmvec4 qmvec4_init(qmreal x, qmreal y, qmreal z, qmreal w)
 {
-	return (struct qmvec4){x, y, z, w};}
+	return (struct qmvec4){x, y, z, w};
+}
 
 
 // mat4
@@ -124,5 +126,22 @@ struct qmvec4 qmmat4_mul_qmvec4(struct qmmat4 m, struct qmvec4 v)
 		.w = (m.elem[3]*v.x + m.elem[7]*v.y + m.elem[11]*v.z + m.elem[15]*v.w)
 	};
 }
+
+static inline
+struct qmmat4 qmmat4_mul(struct qmmat4 m1, struct qmmat4 m2)
+{
+        struct qmmat4 out;
+        for (size_t c=0; c<4; ++c) {
+                for (size_t r=0; r<4; ++r) {
+                        qmreal sum = 0.0;
+                        for (size_t k=0; k<4; ++k) {
+                                sum += m1.elem[(k*4)+r] * m2.elem[(c*4)+k];
+                        }
+                        out.elem[(c*4)+r] = sum;
+                }
+        }
+        return out;
+}
+
 
 #endif /* QMATH_H */
