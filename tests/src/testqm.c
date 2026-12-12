@@ -75,7 +75,7 @@ int main(void)
         prime = qmmat4_mul_qmvec4(diag, qmvec4_init(1, 1, 1, 1));
         CHECK(approx_eq(prime.x, 2) && approx_eq(prime.y, 3) && approx_eq(prime.z, 4) && approx_eq(prime.w, 1));
 
-        // rotation
+        // test for mix up between rows and cols
         struct qmmat4 rot = qmmat4_identity();
         rot.elem[0] = 0; rot.elem[1] = 1;
         rot.elem[4] = -1; rot.elem[5] = 0;
