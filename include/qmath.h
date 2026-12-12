@@ -95,6 +95,13 @@ struct qmvec3 qmvec3_cross(struct qmvec3 v, struct qmvec3 vv)
 	};
 }
 
+// vec4
+static inline
+struct qmvec4 qmvec4_init(double x, double, y, double z, double w)
+{
+	return (struct qmvec4){x, y, z, w};
+}
+
 
 // mat4
 static inline
