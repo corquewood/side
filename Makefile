@@ -33,6 +33,8 @@ clean:
 run: $(TARGET)
 	WAYLAND_DISPLAY= ./$(TARGET)
 
+# usage: make test TEST_TARGET=test source file name
+# example: make test TEST_TARGET=testqm
 test:
 	$(CC) tests/$(SRC)/$(TEST_TARGET).c -o tests/$(TEST_TARGET) -Iinclude -lm
 	./tests/$(TEST_TARGET)
