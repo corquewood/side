@@ -2,6 +2,7 @@
 #define QMATH_H
 
 #include <math.h>
+#include <stddef.h>
 #include <qmtypes.h>
 
 
@@ -19,7 +20,7 @@ struct qmvec4 {
 };
 
 
-struct qmmat4{
+struct qmmat4 {
         qmreal elem[16]; // idx = (c*4)+r (col major)
 };
 
