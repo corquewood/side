@@ -7,7 +7,7 @@ BUILD = build
 SRC = src
 TEST = tests
 TARGET = $(BUILD)/q
-TEST_TARGET ?=
+TEST_TARGET ?= testqm
 
 
 OBJS := \

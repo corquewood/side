@@ -18,10 +18,8 @@ struct qmvec4 {
 };
 
 
-// column major order
-// elem[idx] = elem[(c*4) + r]
 struct qmmat4{
-        double elem[16];
+        double elem[16]; // idx = (c*4)+r (col major)
 };
 
 
@@ -97,10 +95,9 @@ struct qmvec3 qmvec3_cross(struct qmvec3 v, struct qmvec3 vv)
 
 // vec4
 static inline
-struct qmvec4 qmvec4_init(double x, double, y, double z, double w)
+struct qmvec4 qmvec4_init(double x, double y, double z, double w)
 {
-	return (struct qmvec4){x, y, z, w};
-}
+	return (struct qmvec4){x, y, z, w};}
 
 
 // mat4
@@ -117,5 +114,15 @@ struct qmmat4 qmmat4_identity(void)
 	return m;
 }
 
+static inline
+struct qmvec4 qmmat4_mul_qmvec4(struct qmmat4 m, struct qmvec4 v)
+{
+	return (struct qmvec4){
+		.x = (m.elem[0]*v.x + m.elem[4]*v.y + m.elem[8]*v.z + m.elem[12]*v.w),
+		.y = (m.elem[1]*v.x + m.elem[5]*v.y + m.elem[9]*v.z + m.elem[13]*v.w),
+		.z = (m.elem[2]*v.x + m.elem[6]*v.y + m.elem[10]*v.z + m.elem[14]*v.w),
+		.w = (m.elem[3]*v.x + m.elem[7]*v.y + m.elem[11]*v.z + m.elem[15]*v.w)
+	};
+}
 
 #endif /* QMATH_H */
