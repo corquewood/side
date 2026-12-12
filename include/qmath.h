@@ -4,19 +4,28 @@
 #include <math.h>
 
 
-
 struct qmvec3 {
         double x;
         double y;
         double z;
 };
 
-struct qmmat4{
-        double e[16];
+struct qmvec4 {
+	double x;
+	double y;
+	double z;
+	double w;
 };
 
 
-// vectors here
+// column major order
+// elem[idx] = elem[(c*4) + r]
+struct qmmat4{
+        double elem[16];
+};
+
+
+// vec3 here
 static inline 
 struct qmvec3 qmvec3_zero(void)
 {
@@ -37,41 +46,54 @@ double qmvec3_length(struct qmvec3 v)
 }
 
 
-// operations
+// vec3: operations
 static inline 
 struct qmvec3 qmvec3_normalize(struct qmvec3 v)
 {
         if (v.x == 0.0 && v.y == 0.0 && v.z == 0.0) return qmvec3_zero(); // temporary
-
         double len = qmvec3_length(v);
-        return (struct qmvec3){v.x/len, v.y/len, v.z/len};
+        return (struct qmvec3){
+		v.x/len, 
+		v.y/len, 
+		v.z/len
+	};
 }
 
 static inline 
 struct qmvec3 qmvec3_add(struct qmvec3 v, struct qmvec3 vv)
 {
-        return (struct qmvec3){v.x+vv.x, v.y+vv.y, v.z+vv.z};
+        return (struct qmvec3){
+		v.x+vv.x, 
+		v.y+vv.y, 
+		v.z+vv.z
+	};
 }
 
 static inline 
 struct qmvec3 qmvec3_sub(struct qmvec3 v, struct qmvec3 vv)
 {
-        return (struct qmvec3){v.x-vv.x, v.y-vv.y, v.z-vv.z};
+        return (struct qmvec3){
+		v.x-vv.x, 
+		v.y-vv.y, 
+		v.z-vv.z
+	};
 }
 
 static inline 
 double qmvec3_dot(struct qmvec3 v, struct qmvec3 vv)
 {
-        return v.x*vv.x+v.y*vv.y+v.z*vv.z;
+        return (v.x*vv.x)+(v.y*vv.y)+(v.z*vv.z);
 }
 
 static inline 
 struct qmvec3 qmvec3_cross(struct qmvec3 v, struct qmvec3 vv)
 {
-        return (struct qmvec3){v.y*vv.z - v.z*vv.y, v.z*vv.x - v.x*vv.z, v.x*vv.y - v.y*vv.x};
+        return (struct qmvec3){
+		v.y*vv.z - v.z*vv.y, 
+		v.z*vv.x - v.x*vv.z, 
+		v.x*vv.y - v.y*vv.x
+	};
 }
 
-
-// matrices here
 
 #endif /* QMATH_H */
