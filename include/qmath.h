@@ -96,4 +96,19 @@ struct qmvec3 qmvec3_cross(struct qmvec3 v, struct qmvec3 vv)
 }
 
 
+// mat4
+static inline
+struct qmmat4 qmmat4_identity(void)
+{
+	struct qmmat4 m = {
+		.elem = {1, 0, 0, 0, 
+			 0, 1, 0, 0, 
+			 0, 0, 1, 0, 
+			 0, 0, 0, 1
+		}
+	};
+	return m;
+}
+
+
 #endif /* QMATH_H */
