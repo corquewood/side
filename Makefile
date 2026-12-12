@@ -5,29 +5,34 @@ GLFLAGS = -lglfw -lGL -ldl -lm -lpthread -lX11
 
 BUILD = build
 SRC = src
+TEST = tests
 TARGET = $(BUILD)/q
+TEST_TARGET ?=
 
 
 OBJS := \
 $(BUILD)/glad.o \
-$(BUILD)/qmath.o \
 $(BUILD)/main.o \
 
 
-.PHONY: clean run
+.PHONY: clean run test
 all: $(TARGET)
 
 $(TARGET): $(OBJS)
 	$(CC) $(OBJS) -o $(TARGET) $(CFLAGS) $(GLFLAGS)
 
 $(BUILD)/%.o: $(SRC)/%.c
-	@mkdir -p build
+	@mkdir -p $(BUILD)
 	$(CC) -c $< -o $@ $(CFLAGS) $(GLFLAGS)
-
 
 clean:
 	rm -rf build
 	rm -f $(OBJS) $(TARGET)
+	rm -f $(TEST_TARGET)
 
 run: $(TARGET)
 	WAYLAND_DISPLAY= ./$(TARGET)
+
+test:
+	$(CC) tests/$(SRC)/$(TEST_TARGET).c -o tests/$(TEST_TARGET) -Iinclude -lm
+	./tests/$(TEST_TARGET)
