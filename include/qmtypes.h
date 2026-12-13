@@ -2,6 +2,7 @@
 #define QMTYPES_H
 
 
+#define qmsqrt sqrtf
 typedef float qmreal;
 
 
