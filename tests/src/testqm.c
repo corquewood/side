@@ -115,4 +115,42 @@ static void test_qmmat4(void)
                 CHECK(approx_eq(amuli.elem[i], A.elem[i]));
                 CHECK(approx_eq(imula.elem[i], A.elem[i]));
         }
+
+        // translation matrices combine via addition
+        struct qmmat4 t1 = qmmat4_identity();
+        struct qmmat4 t2 = qmmat4_identity();
+        struct qmmat4 expected_t3 = qmmat4_identity();
+        
+        t1.elem[12] = 1; t1.elem[13] = 2; t1.elem[14] = 3;
+        t2.elem[12] = 10; t2.elem[13] = 20; t2.elem[14] = 30;
+        expected_t3.elem[12] = 11; expected_t3.elem[13] = 22; expected_t3.elem[14] = 33;
+        
+        struct qmmat4 t3 = qmmat4_mul(t1, t2);
+
+        for (size_t i=0; i<16; ++i) {
+                CHECK(approx_eq(t3.elem[i], expected_t3.elem[i]));
+        }
+
+        // t*r
+        struct qmmat4 translate2 = qmmat4_identity();
+        struct qmmat4 rot2 = qmmat4_identity();
+        struct qmvec4 point2 = qmvec4_init(1, 0, 0, 1);
+        
+        translate2.elem[12] = 10;
+        rot2.elem[0] = 0; rot2.elem[1] = 1;
+        rot2.elem[4] = -1; rot2.elem[5] = 0;
+
+        struct qmvec4 t_rot = qmmat4_mul_qmvec4(qmmat4_mul(translate2, rot2), point2);
+        CHECK(approx_eq(t_rot.x, 10) && approx_eq(t_rot.y, 1) && approx_eq(t_rot.z, 0) && approx_eq(t_rot.w, 1));
+
+        // r*t
+        struct qmvec4 rot_t = qmmat4_mul_qmvec4(qmmat4_mul(rot2, translate2), point2);
+        CHECK(approx_eq(rot_t.x, 0) && approx_eq(rot_t.y, 11) && approx_eq(rot_t.z, 0) && approx_eq(rot_t.w, 1));
+
+        // tr != rt
+        CHECK(!(approx_eq(t_rot.x, rot_t.x) && approx_eq(t_rot.y, rot_t.y)));
+
+        // (t*r)*p == t*(r*p), apply rotation per component
+        struct qmvec4 step = qmmat4_mul_qmvec4(translate2, qmmat4_mul_qmvec4(rot2, point2));
+        CHECK(approx_eq(step.x, t_rot.x) && approx_eq(step.y, t_rot.y) && approx_eq(step.z, t_rot.z));
 }

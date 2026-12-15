@@ -42,7 +42,7 @@ struct qmvec3 qmvec3_init(qmreal x, qmreal y, qmreal z)
 static inline
 qmreal qmvec3_length(struct qmvec3 v)
 {
-        return sqrt(v.x*v.x+v.y*v.y+v.z*v.z);
+        return qmsqrt(v.x*v.x+v.y*v.y+v.z*v.z);
 }
 
 
