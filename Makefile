@@ -1,6 +1,6 @@
 CC = gcc
 
-CFLAGS = -O2 -g -Iinclude
+CFLAGS = -O2 -g -Iinclude -DQM_USEFLOATS
 GLFLAGS = -lglfw -lGL -ldl -lm -lpthread -lX11
 
 BUILD = build
