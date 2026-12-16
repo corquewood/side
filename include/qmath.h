@@ -19,10 +19,16 @@ struct qmvec4 {
 	qmreal w;
 };
 
-
 struct qmmat4 {
         qmreal elem[16]; // idx = (c*4)+r (col major)
 };
+
+
+static inline
+qmreal qmdeg2rad(qmreal deg)
+{
+        return (qmreal)(deg*(M_PI/180));
+}
 
 
 // vec3 here
@@ -142,6 +148,56 @@ struct qmmat4 qmmat4_mul(struct qmmat4 m1, struct qmmat4 m2)
                 }
         }
         return out;
+}
+
+static inline
+struct qmmat4 qmmat4_trans(qmreal tx, qmreal ty, qmreal tz)
+{
+        struct qmmat4 tmat = qmmat4_identity();
+        tmat.elem[12] = tx; 
+        tmat.elem[13] = ty; 
+        tmat.elem[14] = tz;
+        return tmat;
+}
+
+static inline
+struct qmmat4 qmmat4_scale(qmreal s1, qmreal s2, qmreal s3)
+{
+        struct qmmat4 scmat = qmmat4_identity();
+        scmat.elem[0] = s1;
+        scmat.elem[5] = s2;
+        scmat.elem[10] = s3;
+        return scmat;
+}
+
+static inline
+struct qmmat4 qmmat4_rotatex(qmreal deg)
+{
+	qmreal rad = qmdeg2rad(deg);
+	struct qmmat4 rotx = qmmat4_identity();
+	rotx.elem[5] = qmcos(rad); rotx.elem[6] = qmsin(rad);
+	rotx.elem[9] = -qmsin(rad); rotx.elem[10] = qmcos(rad);
+        return rotx;       
+}
+
+static inline
+struct qmmat4 qmmat4_rotatey(qmreal deg)
+{
+        qmreal rad = qmdeg2rad(deg);
+        struct qmmat4 roty = qmmat4_identity();
+        roty.elem[0] = qmcos(rad); roty.elem[2] = -qmsin(rad);
+        roty.elem[8] = qmsin(rad); roty.elem[10] = qmcos(rad);
+        return roty;
+}
+
+static inline
+struct qmmat4 qmmat4_rotatez(qmreal deg)
+{
+        qmreal rad = qmdeg2rad(deg);
+        struct qmmat4 rotz = qmmat4_identity();
+        rotz.elem[0] = qmcos(rad); rotz.elem[1] = qmsin(rad);
+        rotz.elem[4] = -qmsin(rad); rotz.elem[5] = qmcos(rad);
+        return rotz;
 }
 
 
