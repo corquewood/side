@@ -27,13 +27,13 @@ struct qmmat4 {
 static inline
 qmreal qmdeg2rad(qmreal deg)
 {
-        return (qmreal)(deg*(M_PI/180));
+        return (qmreal)(deg*(QM_PI/180));
 }
 
 static inline
 qmreal qmrad2deg(qmreal rad)
 {
-        return (qmreal)(rad*(180/M_PI));
+        return (qmreal)(rad*(180/QM_PI));
 }
 
 
