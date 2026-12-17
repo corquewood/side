@@ -30,6 +30,12 @@ qmreal qmdeg2rad(qmreal deg)
         return (qmreal)(deg*(M_PI/180));
 }
 
+static inline
+qmreal qmrad2deg(qmreal rad)
+{
+        return (qmreal)(rad*(180/M_PI));
+}
+
 
 // vec3 here
 static inline 
