@@ -1,4 +1,5 @@
 #include <qmath.h>
+#include <stdint.h>
 #include <math.h>
 #include <stdio.h>
 
@@ -9,7 +10,7 @@
                 attempts++; \
                 if (!(cond)) { \
                         fail++; \
-                        printf("FAILED: %s:%d: %s\n", __FILE__, __LINE__, #cond); \
+                        printf("FAILED: %s, line %d: %s\n", __FILE__, __LINE__, #cond); \
                 } \
 } while (0)
 
@@ -19,8 +20,53 @@ static int fail = 0;
 
 static int approx_eq(qmreal a, qmreal b)
 {
-        return (fabs(a-b) < EPS);
+        return (qmfabs(a-b) < EPS);
 }
+
+static void vec4_print(struct qmvec4 vec)
+{
+        printf("(%g, %g, %g, %g)\n", vec.x, vec.y, vec.z, vec.w);
+}
+
+static _Bool vec4_approx_eq(struct qmvec4 a, struct qmvec4 expect)
+{
+        if (!(approx_eq(a.x, expect.x) && approx_eq(a.y, expect.y) && approx_eq(a.z, expect.z) && approx_eq(a.w, expect.w))) {
+                printf("got (%g, %g, %g, %g)\nexpected (%g, %g, %g, %g)\n", a.x, a.y, a.z, a.w, expect.x, expect.y, expect.z, expect.w);
+                return 0;
+        }
+        return 1;
+}
+
+static void mat4_print(struct qmmat4 mat)
+{
+        for (size_t r=0; r<4; ++r) {
+                for (size_t c=0; c<4; ++c) {
+                        printf("\t%.3f%s", mat.elem[c*4+r], (c == 3) ? "\n" : "\t");
+                }
+        }
+}
+
+static _Bool mat4_approx_eq(struct qmmat4 a, struct qmmat4 expect)
+{
+        _Bool ok = 1;
+        for (uint8_t i=0; i<16; ++i) {
+                if (!approx_eq(a.elem[i], expect.elem[i])) {
+                        printf("MISMATCH at elem %d\n", i);
+                        ok = 0;
+                        break;
+                }
+        }
+        
+        if (!ok) {
+                printf("got:\n");
+                mat4_print(a);
+                printf("expected:\n");
+                mat4_print(expect);
+        }
+
+        return ok;
+}
+
 
 
 static void test_qmvec3(void);
@@ -28,7 +74,7 @@ static void test_qmvec4(void);
 static void test_qmmat4(void);
 
 
-// TODO: fix ultra mega super retarded slop
+// utter atrocity
 int main(void)
 {
         test_qmvec3();
@@ -153,4 +199,34 @@ static void test_qmmat4(void)
         // (t*r)*p == t*(r*p), apply rotation per component
         struct qmvec4 step = qmmat4_mul_qmvec4(translate2, qmmat4_mul_qmvec4(rot2, point2));
         CHECK(approx_eq(step.x, t_rot.x) && approx_eq(step.y, t_rot.y) && approx_eq(step.z, t_rot.z));
+
+        // qmmat4_trans
+        CHECK(vec4_approx_eq(qmmat4_mul_qmvec4(qmmat4_trans(1, 1, 1), qmvec4_init(1, 0, 0, 1)), qmvec4_init(2, 1, 1, 1)));
+
+        // translating with w=0 must block trans matrix
+        CHECK(vec4_approx_eq(qmmat4_mul_qmvec4(qmmat4_trans(1, 1, 1), qmvec4_init(1, 0, 0, 0)), qmvec4_init(1, 0, 0, 0)));
+
+        // qmmat4_scale
+        CHECK(vec4_approx_eq(qmmat4_mul_qmvec4(qmmat4_scale(2, 3, 4), qmvec4_init(1, 1, 1, 1)), qmvec4_init(2, 3, 4, 1)));
+
+        // qmmat4_rotatex
+        CHECK(vec4_approx_eq(qmmat4_mul_qmvec4(qmmat4_rotatex(90), qmvec4_init(0, 1, 0, 1)), qmvec4_init(0, 0, 1, 1)));
+        CHECK(vec4_approx_eq(qmmat4_mul_qmvec4(qmmat4_rotatex(90), qmvec4_init(0, 0, 1, 1)), qmvec4_init(0, -1, 0, 1)));
+        CHECK(vec4_approx_eq(qmmat4_mul_qmvec4(qmmat4_rotatex(90), qmvec4_init(1, 0, 0, 1)), qmvec4_init(1, 0, 0, 1)));
+
+        // qmmat4_rotatey
+        CHECK(vec4_approx_eq(qmmat4_mul_qmvec4(qmmat4_rotatey(90), qmvec4_init(0, 0, 1, 1)), qmvec4_init(1, 0, 0, 1)));
+        CHECK(vec4_approx_eq(qmmat4_mul_qmvec4(qmmat4_rotatey(90), qmvec4_init(1, 0, 0, 1)), qmvec4_init(0, 0, -1, 1)));
+        CHECK(vec4_approx_eq(qmmat4_mul_qmvec4(qmmat4_rotatey(90), qmvec4_init(0, 1, 0, 1)), qmvec4_init(0, 1, 0, 1)));
+
+        // qmmat4_rotatez
+        CHECK(vec4_approx_eq(qmmat4_mul_qmvec4(qmmat4_rotatez(90), qmvec4_init(1, 0, 0, 1)), qmvec4_init(0, 1, 0, 1)));
+        CHECK(vec4_approx_eq(qmmat4_mul_qmvec4(qmmat4_rotatez(90), qmvec4_init(0, 1, 0, 1)), qmvec4_init(-1, 0, 0, 1)));
+        CHECK(vec4_approx_eq(qmmat4_mul_qmvec4(qmmat4_rotatez(90), qmvec4_init(0, 0, 1, 1)), qmvec4_init(0, 0, 1, 1)));
+
+        // 30 deg cases
+        CHECK(vec4_approx_eq(qmmat4_mul_qmvec4(qmmat4_rotatex(30), qmvec4_init(0, 1, 0, 1)), qmvec4_init(0, 0.866025, 0.50, 1)));
+        CHECK(vec4_approx_eq(qmmat4_mul_qmvec4(qmmat4_rotatey(30), qmvec4_init(0, 0, 1, 1)), qmvec4_init(0.50, 0, 0.866025, 1)));
+        CHECK(vec4_approx_eq(qmmat4_mul_qmvec4(qmmat4_rotatez(30), qmvec4_init(1, 0, 0, 1)), qmvec4_init(0.866025, 0.5, 0, 1)));
+
 }
