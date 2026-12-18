@@ -1,40 +1,49 @@
 CC = gcc
 
-CFLAGS = -O2 -g -Iinclude -DQM_USEFLOATS
-GLFLAGS = -lglfw -lGL -ldl -lm -lpthread -lX11
+CFLAGS := -O2 -g -Iinclude -DQM_USEFLOATS
+LDLIBS_GL := -lglfw -lGL -ldl -lpthread -lX11
+LDLIBS := -lm
 
-BUILD = build
-SRC = src
-TEST = tests
-TARGET = $(BUILD)/q
-TEST_TARGET ?= testqm
+SRC_DIR := src
+BUILD_DIR := build
+TESTS_DIR := tests
+TARGET = $(BUILD_DIR)/quagmire
+
+SRCS := $(wildcard $(SRC_DIR)/*.c)
+SRC_OBJS := $(patsubst $(SRC_DIR)/%.c,$(BUILD_DIR)/%.o,$(SRCS))
+
+TEST_SRCS := $(wildcard $(TESTS_DIR)/*.c)
+TEST_BINS := $(patsubst $(TESTS_DIR)/%.c,$(BUILD_DIR)/$(TESTS_DIR)/%,$(TEST_SRCS))
 
 
-OBJS := \
-$(BUILD)/glad.o \
-$(BUILD)/main.o \
-
-
-.PHONY: clean run test
+.PHONY: all clean run test
 all: $(TARGET)
 
-$(TARGET): $(OBJS)
-	$(CC) $(OBJS) -o $(TARGET) $(CFLAGS) $(GLFLAGS)
+$(TARGET): $(SRC_OBJS) | $(BUILD_DIR)
+	@$(CC) $^ -o $@ $(CFLAGS) $(LDLIBS) $(LDLIBS_GL)
+	@echo "BUILT:  $@"
 
-$(BUILD)/%.o: $(SRC)/%.c
-	@mkdir -p $(BUILD)
-	$(CC) -c $< -o $@ $(CFLAGS) $(GLFLAGS)
+$(BUILD_DIR)/%.o: $(SRC_DIR)/%.c | $(BUILD_DIR)
+	@echo "COMPILING:  $<"
+	@$(CC) -c $< -o $@ $(CFLAGS) $(LDLIBS_GL) $(LDLIBS)
+	
+
+test: $(TEST_BINS)
+	@for test in $<; do \
+		echo "RUNNING:  $$test"; \
+		./$$test || exit 1; \
+	done
+	
+
+$(BUILD_DIR)/$(TESTS_DIR)/%: $(TESTS_DIR)/%.c | $(BUILD_DIR)/$(TESTS_DIR)
+	@echo "BUILDING:  $@"
+	@$(CC) $^ -o $@ $(CFLAGS) $(LDLIBS)
+
+$(BUILD_DIR) $(BUILD_DIR)/$(TESTS_DIR):
+	@mkdir -p $@
 
 clean:
-	rm -rf build
-	rm -f $(OBJS) $(TARGET)
-	rm -f tests/$(TEST_TARGET)
+	@rm -rf $(BUILD_DIR)
 
 run: $(TARGET)
-	WAYLAND_DISPLAY= ./$(TARGET)
-
-# usage: make test TEST_TARGET=test source file name
-# example: make test TEST_TARGET=testqm
-test:
-	$(CC) tests/$(SRC)/$(TEST_TARGET).c -o tests/$(TEST_TARGET) -Iinclude -lm
-	./tests/$(TEST_TARGET)
+	@WAYLAND_DISPLAY= ./$(TARGET)	
