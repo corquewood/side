@@ -46,4 +46,4 @@ clean:
 	@rm -rf $(BUILD_DIR)
 
 run: $(TARGET)
-	@WAYLAND_DISPLAY= ./$(TARGET)	
+	@WAYLAND_DISPLAY= ./$(TARGET)
