@@ -1,5 +1,6 @@
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
+#include <qmath.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -14,16 +15,17 @@ void process_input(GLFWwindow *wi);
 
 const char *vsh_src = "#version 330 core\n"
         "layout (location = 0) in vec3 aPos;\n"
+        "uniform mat4 u_model;\n"
         "void main()\n"
         "{\n"
-        "       gl_Position = vec4(aPos.x, aPos.y, aPos.z, 1.0);\n"
+        "       gl_Position = u_model * vec4(aPos, 1.0f);\n"
         "}\0";
         
         const char *fsh_src = "#version 330 core\n"
         "out vec4 FragColor;\n"
         "void main()\n"
         "{\n"
-        "       FragColor = vec4(1.0f, 0.5f, 0.2f, 1.0f);\n"
+        "       FragColor = vec4(0.25f, 0.0f, 1.0f, 1.0f);\n"
         "}\n\0";
         
         
@@ -54,34 +56,84 @@ int main()
         }
         glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
         
-        
+        int success;
+        char info_log[512];
+
         GLuint vsh = glCreateShader(GL_VERTEX_SHADER);
         glShaderSource(vsh, 1, &vsh_src, NULL);
         glCompileShader(vsh);
-        
+        glGetShaderiv(vsh, GL_COMPILE_STATUS, &success);
+        if (!success) {
+                glGetShaderInfoLog(vsh, 512, NULL, info_log);
+                fprintf(stderr, "ERROR: VERTEX SHADER COMPILATION FAILURE\n");
+        }
+
         GLuint fsh = glCreateShader(GL_FRAGMENT_SHADER);
         glShaderSource(fsh, 1, &fsh_src, NULL);
         glCompileShader(fsh);
+        glGetShaderiv(fsh, GL_COMPILE_STATUS, &success);
+        if (!success) {
+                glGetShaderInfoLog(fsh, 512, NULL, info_log);
+                fprintf(stderr, "ERROR: FRAGMENT SHADER COMPILATION FAILURE\n");
+        }
         
         GLuint program = glCreateProgram();
         glAttachShader(program, vsh);
         glAttachShader(program, fsh);
         glLinkProgram(program);
+        glGetProgramiv(program, GL_LINK_STATUS, &success);
+        if (!success) {
+                glGetProgramInfoLog(program, 512, NULL, info_log);
+                fprintf(stderr, "ERROR: SHADER PROGRAM LINKING FAILURE");
+        }
 
         glDeleteShader(vsh);
         glDeleteShader(fsh);
 
+        GLuint uniform_loc = glGetUniformLocation(program, "u_model");
+        if (uniform_loc == -1) fprintf(stderr, "uniform_loc not found\n");
 
         GLfloat vertices[] = {
-                0.5f,  0.5f, 0.0f,  // tr
-                0.5f, -0.5f, 0.0f,  // br
-               -0.5f, -0.5f, 0.0f,  // bl
-               -0.5f,  0.5f, 0.0f,  // tl
+                // front
+                -0.5f, -0.5f, +0.5f, // bl
+                +0.5f, -0.5f, +0.5f, // br
+                +0.5f, +0.5f, +0.5f, // tr
+                -0.5f, +0.5f, +0.5f, // tl
+                
+                // back
+                -0.5f, -0.5f, -0.5f, // bl
+                +0.5f, -0.5f, -0.5f, // br
+                +0.5f, +0.5f, -0.5f, // tr
+                -0.5f, +0.5f, -0.5f, // tl
+
+                // bottom
+                // bl
+                // br
+                // tr
+                // tl
+
+                // right
+                // bl
+                // br
+                // tr
+                // tl
+
+                // top
+                // bl
+                // br
+                // tr
+                // tl
+
+                // left
+                // bl
+                // br
+                // tr
+                // tl
         };
 
         GLuint indices[] = {
-                0, 1, 3,
-                1, 2, 3,
+                0, 1, 2, 0, 2, 3, // front
+                4, 6, 5, 4, 7, 6  // back
         };
         
 
@@ -125,19 +177,20 @@ int main()
 
                 glClearColor(1.0f, 1.0f, 1.0f, 1.0f);
                 glClear(GL_COLOR_BUFFER_BIT);
+
+                struct qmmat4 rotation_matrix = qmmat4_rotatez(glfwGetTime() * 90);
                 
                 glUseProgram(program);
                 glBindVertexArray(VAO);
                 //glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
-                glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+                //glUniformMatrix4fv(uniform_loc, 1, GL_FALSE, rotation_matrix.elem);
+                glDrawElements(GL_TRIANGLES, 12, GL_UNSIGNED_INT, 0);
                 //glDrawArrays(GL_TRIANGLES, 0, 3);
                 
                 glfwSwapBuffers(window);
                 glfwPollEvents();
         }
 
-
-        printf("THIS IS GLFW AND GLAD WORKING!\n");
 
         glDeleteVertexArrays(1, &VAO);
         glDeleteBuffers(1, &VBO);
