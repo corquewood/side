@@ -1,6 +1,7 @@
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 #include <qmath.h>
+#include <shader.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -56,40 +57,14 @@ int main()
         }
         glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
         
+        // TODO: check for GL_COMPILE_STATUS and GL_LINK_STATUS
         int success;
         char info_log[512];
 
-        GLuint vsh = glCreateShader(GL_VERTEX_SHADER);
-        glShaderSource(vsh, 1, &vsh_src, NULL);
-        glCompileShader(vsh);
-        glGetShaderiv(vsh, GL_COMPILE_STATUS, &success);
-        if (!success) {
-                glGetShaderInfoLog(vsh, 512, NULL, info_log);
-                fprintf(stderr, "ERROR: VERTEX SHADER COMPILATION FAILURE\n");
-        }
-
-        GLuint fsh = glCreateShader(GL_FRAGMENT_SHADER);
-        glShaderSource(fsh, 1, &fsh_src, NULL);
-        glCompileShader(fsh);
-        glGetShaderiv(fsh, GL_COMPILE_STATUS, &success);
-        if (!success) {
-                glGetShaderInfoLog(fsh, 512, NULL, info_log);
-                fprintf(stderr, "ERROR: FRAGMENT SHADER COMPILATION FAILURE\n");
-        }
-        
-        GLuint program = glCreateProgram();
-        glAttachShader(program, vsh);
-        glAttachShader(program, fsh);
-        glLinkProgram(program);
-        glGetProgramiv(program, GL_LINK_STATUS, &success);
-        if (!success) {
-                glGetProgramInfoLog(program, 512, NULL, info_log);
-                fprintf(stderr, "ERROR: SHADER PROGRAM LINKING FAILURE");
-        }
-
-        glDeleteShader(vsh);
-        glDeleteShader(fsh);
-
+        GLuint vert_sh = shader_compile("shaders/vertex.glsl", GL_VERTEX_SHADER);
+        GLuint frag_sh = shader_compile("shaders/fragment.glsl", GL_FRAGMENT_SHADER);
+        GLuint program = program_init(vert_sh, frag_sh);
+       
         GLuint uniform_loc = glGetUniformLocation(program, "u_model");
         if (uniform_loc == -1) fprintf(stderr, "uniform_loc not found\n");
 
